@@ -706,7 +706,8 @@ class Proxy(proxy.Proxy):
             return
 
         stacks = []
-        for obj in self.stacks():
+        project_id = self.get_project_id()
+        for obj in self.stacks(tenant=project_id):
             need_delete = self._service_cleanup_del_res(
                 self.delete_stack,
                 obj,

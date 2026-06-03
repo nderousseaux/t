@@ -194,6 +194,21 @@ class TestOrchestrationStack(TestOrchestrationProxy):
         mock_stack.assert_called_once_with(id='FAKE_ID')
         stk.check.assert_called_once_with(self.proxy)
 
+    @mock.patch.object(_proxy.Proxy, 'stacks')
+    @mock.patch.object(_proxy.Proxy, 'get_project_id')
+    def test_service_cleanup_filters_by_project(
+        self, mock_get_project_id, mock_stacks
+    ):
+        """Test that _service_cleanup filters stacks by project ID"""
+        project_id = 'test-project-123'
+        mock_get_project_id.return_value = project_id
+        mock_stacks.return_value = []
+
+        self.proxy._service_cleanup(dry_run=True)
+
+        mock_get_project_id.assert_called_once()
+        mock_stacks.assert_called_once_with(tenant=project_id)
+
 
 class TestOrchestrationStackEnvironment(TestOrchestrationProxy):
     @mock.patch.object(stack.Stack, 'find')
